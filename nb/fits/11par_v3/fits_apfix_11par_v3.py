@@ -30,6 +30,13 @@ compact_v3_noslope_b1only_<dr1|mean>_indiv_<tracer-bin>_smin25. Same data, covar
 likelihood call, so each tracer-bin has one bias parameter instead of two (joint fit: 11 sampled parameters instead of 17; individual fits: 6 instead of 7). The chains' param_names have no b2 entries, and
 their status.json spec has b1_only = true. B1ONLY_SMIN, B1ONLY_DATASETS and B2_OF_B1 at the top of the script change the s_min, the datasets ('dr1', 'mean') and the b2 relation.
 
+INDIVIDUAL fits at s_min = 25 (group 'indiv25', 6 fits with the defaults below): compact_v3_dr1_indiv_<tracer-bin>_smin25, the six DR1 tracer-bins alone with the slopes-on baseline model (the list above only has them at s_min = 20).
+VARIANT fits at s_min = 25 (group 'variant25', 3 fits with the defaults below): gauss_dr1_joint_smin25, compact_lowM_dr1_joint_smin25, compact_highM_dr1_joint_smin25, the baseline-script (v2) Gaussian, low-M and high-M joint DR1 fits,
+which fits_apfix.py only has at s_min = 20. They run with the v2 emulators of those models (no v3 versions exist); their chains go to V3_CHAIN_ROOT/<model>/.
+LEAVE-ONE-OUT fits (group 'loo25', 6 fits with the defaults below): compact_v3_dr1_joint_no<TRACER>_smin25 with TRACER = BGS, LRG1, LRG2, LRG3, ELG2, QSO, the DR1 joint fit of the five tracer-bins that remain when one is dropped.
+They are copies of the baseline joint DR1 spec at s_min = LOO_SMIN (so data, covariance, priors, windows and the s_max of common.SMAX_FIT are the baseline's) with one tracer-bin removed from `keys`, run with the baseline slopes-on
+avg_M model LOO_MODEL. (fits_apfix.py has the same fits with the v2 emulator at s_min = 20 as group 'loo'.) Chains go to V3_CHAIN_ROOT/compact_v3/.
+
 HEXADECAPOLE fits (group 'hex', 4 fits with the defaults, both v3 models at s_min = 25): compact_v3_hex_<dr1|mean>_joint_smin25 and compact_v3_noslope_hex_<dr1|mean>_joint_smin25. The data vector gets xi_4 as well as xi_0 and xi_2
 (the covariance already contains it, 'xi024', and the emulators exist for ell = 4): the layer sets ELLS_FIT = (0, 2, 4) in common.py and fits_apfix.py before building each of these problems (and back to (0, 2) for every other fit).
 The mock files have xi_4. The DR1 files' xi_full already holds xi_4 and the covariance 'xi024' too; what the hexadecapole fits need on top is the window row of the observed ell = 4. It is read from the keys W_fine_hex / ells_obs_hex that
@@ -67,11 +74,19 @@ HEX_SMINS = (25,)                                                               
 HEX_DATASETS = ('dr1', 'mean')                                                   #   datasets,
 HEX_INDIVIDUAL = False                                                           #   and whether the six individual-tracer fits are included too
 HEX_EXTRACT_DIR = None                                                            # directory of DR1 files with the hexadecapole window for the DR1 hexadecapole fits (None: the same directory as the other fits)
+INDIV25_MODELS = ('compact_v3',)                                                 # individual-tracer fits at INDIV25_SMIN (the baseline list has them at s_min 20 only): models ((): none),
+INDIV25_SMIN = 25                                                                #   s_min,
+INDIV25_DATASETS = ('dr1',)                                                      #   datasets
+VARIANT25_MODELS = ('gauss', 'compact_lowM', 'compact_highM')                    # joint fits of the baseline-script (v2) models that fits_apfix.py has at s_min 20 only: models ((): none),
+VARIANT25_SMIN = 25                                                              #   s_min,
+VARIANT25_DATASETS = ('dr1',)                                                    #   datasets
+LOO_MODEL = 'compact_v3'                                                         # DR1 leave-one-out joint fits (one tracer-bin dropped each): model (baseline: slopes on, avg_M emulator),
+LOO_SMIN = 25                                                                    #   s_min (baseline joint DR1 spec at this s_min is copied)
 KEEP = re.compile(r'^compact_(dr1|mean)_(joint_smin\d+|indiv_.+_smin20)$')      # baseline names to copy: joint at every s_min, individual tracers at s_min 20
 N_EXPECTED = 22                                                                  # per model: 2 datasets x (5 joint + 6 individual)
 
 _needed = ['CHAIN_ROOT', 'MODELS', 'GROUPS', 'DEFAULT_GROUPS', 'build_specs', 'launch', 'main', 'chain_root', 'FitProblem', 'ensure_shift', 'compute_shift', 'SHIFT_PATH',
-           'SHIFT_PARAMS', 'TRUTH_SAMPLED', 'mock_counts', 'ELLS_FIT', 'dr1_paths', 'FIT_KEYS', 'kname', 'EXTRACT_DIR', 'load_dr1_fit_data', 'window_at', 'SMAX_FIT', 'ELL_ALL', 'NBINS_COV']
+           'SHIFT_PARAMS', 'TRUTH_SAMPLED', 'mock_counts', 'ELLS_FIT', 'dr1_paths', 'FIT_KEYS', 'kname', 'EXTRACT_DIR', 'load_dr1_fit_data', 'window_at', 'SMAX_FIT', 'ELL_ALL', 'NBINS_COV', 'SHORT_NAMES']
 _missing = [n for n in _needed if not hasattr(fa, n)]
 if _missing:
     sys.exit(f'{FITS_APFIX_DIR / "fits_apfix.py"} has no {_missing}: this layer was written against the fits_apfix.py of the 11par apfix v2 refit')
@@ -119,6 +134,35 @@ def build_specs_v3():
             t = dict(t0)
             t.update(model=B1ONLY_MODEL, smin=B1ONLY_SMIN, b1_only=True, group='b1only', priority=1)
             t['name'] = f'{B1ONLY_MODEL}_b1only' + t0['name'][len('compact'):].replace('_smin20', f'_smin{B1ONLY_SMIN}')
+            specs.append(t)
+    for model in INDIV25_MODELS:                        # individual-tracer fits at INDIV25_SMIN: copies of the baseline s_min = 20 individual specs
+        for tag in INDIV25_DATASETS:
+            tmpl = [t for n, t in by_name.items() if re.match(rf'^compact_{tag}_indiv_.+_smin20$', n)]
+            if len(tmpl) != 6:
+                print(f'WARNING: found {len(tmpl)} baseline individual-tracer specs for the {model} {tag} fits at s_min = {INDIV25_SMIN}, expected 6', flush=True)
+            for t0 in tmpl:
+                t = dict(t0)
+                t.update(model=model, smin=INDIV25_SMIN, group='indiv25', priority=1)
+                t['name'] = model + t0['name'][len('compact'):].replace('_smin20', f'_smin{INDIV25_SMIN}')
+                specs.append(t)
+    for model in VARIANT25_MODELS:                      # v2 Gaussian / low-M / high-M joint fits at VARIANT25_SMIN: copies of the baseline s_min = 20 specs, model unchanged
+        for tag in VARIANT25_DATASETS:
+            t0 = by_name.get(f'{model}_{tag}_joint_smin20')
+            if t0 is None:
+                print(f'WARNING: no baseline spec {model}_{tag}_joint_smin20 for the s_min = {VARIANT25_SMIN} variant fits', flush=True)
+                continue
+            t = dict(t0)
+            t.update(smin=VARIANT25_SMIN, group='variant25', priority=1)
+            t['name'] = t0['name'].replace('_smin20', f'_smin{VARIANT25_SMIN}')
+            specs.append(t)
+    tmpl_loo = by_name.get(f'compact_dr1_joint_smin{LOO_SMIN}')           # leave-one-out: the baseline joint DR1 spec with one tracer-bin removed from its keys
+    if tmpl_loo is None:
+        print(f'WARNING: no baseline spec compact_dr1_joint_smin{LOO_SMIN} for the leave-one-out fits', flush=True)
+    else:
+        for left_out in fa.FIT_KEYS:
+            t = dict(tmpl_loo)
+            t.update(model=LOO_MODEL, smin=LOO_SMIN, keys=[k for k in fa.FIT_KEYS if k != left_out], group='loo25', priority=3)
+            t['name'] = f'{LOO_MODEL}_dr1_joint_no{fa.SHORT_NAMES[fa.kname(left_out)]}_smin{LOO_SMIN}'
             specs.append(t)
     for s in templ:                                    # de-biased DR1 fits of the baseline model: shift from the s_min = SHIFT_SMIN mean-of-mocks fit
         if s is None:
@@ -343,7 +387,7 @@ def shift_cli(force=False):
 
 fa.CHAIN_ROOT = V3_CHAIN_ROOT
 fa.MODELS.update(V3_MODELS)
-fa.GROUPS = fa.DEFAULT_GROUPS = ('dr1', 'mock_mean', 'shift', 'b1only', 'hex')
+fa.GROUPS = fa.DEFAULT_GROUPS = ('dr1', 'mock_mean', 'shift', 'b1only', 'hex', 'indiv25', 'variant25', 'loo25')
 fa.build_specs = build_specs_v3
 fa.ensure_shift = ensure_shift_v3
 fa.compute_shift = lambda: ({}, None)                  # only used by fa.launch's availability check, which launch_v3 has already done per model

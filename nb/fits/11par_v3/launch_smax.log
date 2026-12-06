@@ -1,0 +1,47 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795847257.017175  115177 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+I0000 00:00:1795847257.018613  115177 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795847258.282339  115177 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+I0000 00:00:1795847258.283125  115177 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+20 fits to run (0 already converged), core budget 64
+23:27:38 started compact_v3_mean_joint_smin25 (4 cores; 4/64 used)
+23:27:38 started compact_v3_dr1_joint_smin25 (4 cores; 8/64 used)
+23:27:38 started compact_v3_mean_joint_smin20 (4 cores; 12/64 used)
+23:27:38 started compact_v3_mean_joint_smin30 (4 cores; 16/64 used)
+23:27:39 started compact_v3_mean_joint_smin35 (4 cores; 20/64 used)
+23:27:39 started compact_v3_mean_joint_smin40 (4 cores; 24/64 used)
+23:27:39 started compact_v3_dr1_joint_smin20 (4 cores; 28/64 used)
+23:27:39 started compact_v3_dr1_joint_smin30 (4 cores; 32/64 used)
+23:27:39 started compact_v3_dr1_joint_smin35 (4 cores; 36/64 used)
+23:27:39 started compact_v3_dr1_joint_smin40 (4 cores; 40/64 used)
+23:27:39 started compact_v3_dr1_indiv_BGS_BRIGHT-21.5_0.1-0.4_smin25 (1 cores; 41/64 used)
+23:27:39 started compact_v3_dr1_indiv_LRG_0.4-0.6_smin25 (1 cores; 42/64 used)
+23:27:39 started compact_v3_dr1_indiv_LRG_0.6-0.8_smin25 (1 cores; 43/64 used)
+23:27:39 started compact_v3_dr1_indiv_LRG_0.8-1.1_smin25 (1 cores; 44/64 used)
+23:27:39 started compact_v3_dr1_indiv_ELG_LOPnotqso_1.1-1.6_smin25 (1 cores; 45/64 used)
+23:27:39 started compact_v3_dr1_indiv_QSO_0.8-2.1_smin25 (1 cores; 46/64 used)
+23:27:39 started gauss_dr1_joint_smin25 (4 cores; 50/64 used)
+23:27:39 started compact_lowM_dr1_joint_smin25 (4 cores; 54/64 used)
+23:27:39 started compact_highM_dr1_joint_smin25 (4 cores; 58/64 used)
+23:27:39 started compact_v3_noslope_dr1_joint_smin25 (4 cores; 62/64 used)
+00:42:29 finished compact_v3_dr1_indiv_QSO_0.8-2.1_smin25 (rc=0); 0 pending, 19 running
+00:48:59 finished compact_v3_dr1_indiv_ELG_LOPnotqso_1.1-1.6_smin25 (rc=0); 0 pending, 18 running
+00:51:19 finished compact_v3_dr1_indiv_LRG_0.6-0.8_smin25 (rc=0); 0 pending, 17 running
+00:57:29 finished compact_v3_dr1_indiv_BGS_BRIGHT-21.5_0.1-0.4_smin25 (rc=0); 0 pending, 16 running
+01:22:39 finished compact_v3_dr1_indiv_LRG_0.8-1.1_smin25 (rc=0); 0 pending, 15 running
+01:23:29 finished compact_v3_dr1_indiv_LRG_0.4-0.6_smin25 (rc=0); 0 pending, 14 running
+03:33:49 finished compact_v3_mean_joint_smin30 (rc=0); 0 pending, 13 running
+03:36:39 finished compact_v3_dr1_joint_smin30 (rc=0); 0 pending, 12 running
+03:38:59 finished compact_v3_mean_joint_smin35 (rc=0); 0 pending, 11 running
+03:55:19 finished compact_v3_mean_joint_smin40 (rc=0); 0 pending, 10 running
+04:03:39 finished compact_v3_dr1_joint_smin35 (rc=0); 0 pending, 9 running
+04:04:49 finished compact_v3_dr1_joint_smin40 (rc=0); 0 pending, 8 running
+04:05:39 finished compact_v3_mean_joint_smin25 (rc=0); 0 pending, 7 running
+04:24:39 finished gauss_dr1_joint_smin25 (rc=0); 0 pending, 6 running
+04:56:49 finished compact_v3_mean_joint_smin20 (rc=0); 0 pending, 5 running
+04:59:49 finished compact_v3_noslope_dr1_joint_smin25 (rc=0); 0 pending, 4 running
+05:05:39 finished compact_lowM_dr1_joint_smin25 (rc=0); 0 pending, 3 running
+05:20:29 finished compact_highM_dr1_joint_smin25 (rc=0); 0 pending, 2 running
+05:30:39 finished compact_v3_dr1_joint_smin25 (rc=0); 0 pending, 1 running
+06:34:19 finished compact_v3_dr1_joint_smin20 (rc=0); 0 pending, 0 running

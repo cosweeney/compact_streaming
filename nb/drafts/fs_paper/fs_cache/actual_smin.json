@@ -1,0 +1,12 @@
+{
+ "compact_v3_mean_joint_smin20": 22.007118039731516,
+ "compact_v3_mean_joint_smin25": 26.005978073163963,
+ "compact_v3_mean_joint_smin30": 30.005153725529368,
+ "compact_v3_mean_joint_smin35": 38.004026072542565,
+ "compact_v3_mean_joint_smin40": 42.00360772269558,
+ "compact_v3_dr1_joint_smin20": 22.113432437947058,
+ "compact_v3_dr1_joint_smin25": 26.095477064171057,
+ "compact_v3_dr1_joint_smin30": 30.082231824504543,
+ "compact_v3_dr1_joint_smin35": 38.06413611608517,
+ "compact_v3_dr1_joint_smin40": 42.05789443253467
+}
